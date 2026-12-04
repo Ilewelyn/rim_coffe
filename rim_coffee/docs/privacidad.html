@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidad · Rim Coffee</title>
+<style>
+  :root { --cafe: #4a2c1d; --turquesa: #237f86; --marino: #173650; --gris: #5b6470; --linea: #e3e6ea; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2933; background: #f7f8fa; }
+  header { background: linear-gradient(135deg, var(--marino), var(--turquesa)); color: #fff; padding: 40px 20px 32px; }
+  header div, main { max-width: 760px; margin: 0 auto; }
+  header h1 { margin: 0 0 6px; font-size: 1.9rem; }
+  header p { margin: 0; opacity: .85; }
+  main { background: #fff; padding: 28px 28px 40px; margin-top: -14px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  h2 { color: var(--marino); font-size: 1.2rem; margin: 30px 0 8px; padding-top: 4px; border-top: 1px solid var(--linea); }
+  h2:first-of-type { border-top: 0; margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: .95rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  th { background: #f0f4f5; color: var(--marino); }
+  .nota { color: var(--gris); font-size: .9rem; }
+  a { color: var(--turquesa); }
+  footer { text-align: center; color: var(--gris); font-size: .85rem; padding: 24px; }
+  @media (max-width: 600px) { main { padding: 20px 16px 30px; border-radius: 0; } }
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Política de privacidad</h1>
+  <p>Rim Coffee · app para cafeterías · Vigente desde el 3 de diciembre de 2026</p>
+</div></header>
+<main>
+
+<h2>1. Quiénes somos</h2>
+<p>Rim Coffee es una app para que cafeterías y negocios pequeños tomen pedidos en una tablet o celular: menú, mesas,
+pedidos, cobro y reportes de ventas. Es un proyecto académico de la materia Desarrollo de Aplicaciones Móviles.
+Para cualquier duda sobre tus datos escribe a <a href="mailto:cafeteria.rim.coffe@gmail.com">cafeteria.rim.coffe@gmail.com</a>.</p>
+
+<h2>2. Qué datos guarda la app</h2>
+<table>
+  <tr><th>Dato</th><th>Para qué</th></tr>
+  <tr><td>Correo y contraseña de la cuenta del negocio</td><td>Iniciar sesión y recuperar el negocio en otro dispositivo. La contraseña no la vemos: la guarda cifrada el servicio de autenticación.</td></tr>
+  <tr><td>Correo y nombre de tu cuenta de Google (solo si eliges “Continuar con Google”)</td><td>Iniciar sesión sin contraseña. No pedimos acceso a tus contactos, archivos ni a otros datos de Google.</td></tr>
+  <tr><td>Datos del negocio: nombre, eslogan, logo, teléfono y horario</td><td>Mostrarlos en la app.</td></tr>
+  <tr><td>Nombres del personal y sus códigos de acceso</td><td>Saber quién atiende y quién cobra. Los códigos se guardan cifrados (SHA-256 con sal); el dueño puede consultar los códigos de sus administradores.</td></tr>
+  <tr><td>Menú, mesas, pedidos, cobros y el nombre que escribe el cliente al pedir</td><td>Atender a los clientes y generar los reportes de ventas del negocio.</td></tr>
+</table>
+<p>La app <strong>no</strong> usa tu ubicación, cámara, micrófono, contactos, mensajes ni llamadas, <strong>no</strong> muestra
+anuncios, <strong>no</strong> usa herramientas de rastreo o analítica y <strong>no</strong> vende ni comparte tus datos con
+fines comerciales.</p>
+
+<h2>3. Dónde se guardan</h2>
+<ul>
+  <li><strong>En el dispositivo:</strong> una copia en una base de datos local (SQLite) para que la app funcione sin internet.</li>
+  <li><strong>En la nube:</strong> en <a href="https://supabase.com/privacy">Supabase</a> (base de datos PostgreSQL), para
+      sincronizar los dispositivos del mismo negocio. Cada negocio solo puede ver y cambiar sus propios datos
+      (reglas de seguridad por fila).</li>
+  <li><strong>Conexión:</strong> la información viaja cifrada (HTTPS) a través de un puente en
+      <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, que solo la reenvía a Supabase y no la guarda.</li>
+</ul>
+
+<h2>4. Permisos del dispositivo</h2>
+<table>
+  <tr><th>Permiso</th><th>Por qué</th></tr>
+  <tr><td>Internet</td><td>Sincronizar con la nube e iniciar sesión.</td></tr>
+  <tr><td>Notificaciones</td><td>Avisar al personal de una mesa abierta por más de 2 horas o de un pedido que no se ha empezado.</td></tr>
+  <tr><td>Ejecutar al iniciar el dispositivo</td><td>Volver a programar esos avisos después de reiniciar.</td></tr>
+</table>
+<p class="nota">Los avisos se generan dentro del dispositivo; no se envían a ningún servidor.</p>
+
+<h2>5. Cuánto tiempo se guardan y cómo borrarlos</h2>
+<p>Los datos se guardan mientras exista la cuenta del negocio. El dueño puede dar de baja usuarios y editar o quitar
+productos y mesas desde la app. Para <strong>borrar la cuenta del negocio y todos sus datos</strong> de la nube, escribe desde
+el correo de la cuenta a <a href="mailto:cafeteria.rim.coffe@gmail.com">cafeteria.rim.coffe@gmail.com</a> con el asunto
+“Borrar mi cuenta”; se elimina en un plazo máximo de 30 días. Al desinstalar la app se borra la copia local.</p>
+
+<h2>6. Menores de edad</h2>
+<p>La cuenta del negocio la crea el dueño, que debe ser mayor de edad. La app no está dirigida a niños y no pide datos
+personales a los clientes más allá del nombre con el que hacen su pedido.</p>
+
+<h2>7. Cambios a esta política</h2>
+<p>Si cambiamos esta política publicaremos la nueva versión en esta misma página con su fecha.</p>
+
+</main>
+<footer>Rim Coffee · Política de privacidad</footer>
+</body>
+</html>
