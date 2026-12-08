@@ -11,7 +11,8 @@ import 'package:rim_coffee/core/widgets/widgets.dart';
 import 'package:rim_coffee/features/dueno/salir_panel.dart';
 
 /// Reportes (beneficiario, o administrador con permiso de reportes). Solo cuentan las cuentas pagadas; las
-/// "No cobradas" se muestran aparte. Rangos: hoy, semana y mes.
+/// "No cobradas" se muestran aparte. Rangos: día, semana y mes, de hoy o de
+/// cualquier fecha pasada (flechas o calendario).
 class ReportesScreen extends StatefulWidget {
   const ReportesScreen({super.key, this.suelto = false});
 
@@ -27,16 +28,55 @@ class _ReportesScreenState extends State<ReportesScreen> {
   int _rango = 1;
   bool _generando = false;
 
+  /// Un día dentro del periodo que se está viendo (hoy por defecto).
+  DateTime _fecha = DateTime.now();
+
+  static const _nombresRango = ['Día', 'Semana', 'Mes'];
+
+  bool get _esPeriodoActual =>
+      ReportesService.inicioPeriodo(_rango, _fecha) ==
+      ReportesService.inicioPeriodo(_rango, DateTime.now());
+
+  void _mover(int pasos) {
+    final hoy = DateTime.now();
+    var nueva = ReportesService.moverPeriodo(_rango, _fecha, pasos);
+    if (nueva.isAfter(hoy)) {
+      nueva = hoy;
+    }
+    setState(() => _fecha = nueva);
+  }
+
+  Future<void> _elegirFecha() async {
+    final hoy = DateTime.now();
+    final elegida = await showDatePicker(
+      context: context,
+      initialDate: _fecha.isAfter(hoy) ? hoy : _fecha,
+      firstDate: DateTime(2020),
+      lastDate: hoy,
+      helpText: _rango == 0
+          ? 'Elige el día'
+          : _rango == 1
+              ? 'Elige un día de la semana'
+              : 'Elige un día del mes',
+      cancelText: 'Cancelar',
+      confirmText: 'Ver',
+    );
+    if (elegida != null && mounted) {
+      setState(() => _fecha = elegida);
+    }
+  }
+
   Future<void> _pdf(ResumenReporte r) async {
     setState(() => _generando = true);
     final messenger = ScaffoldMessenger.of(context);
     try {
       final negocio = NegocioController.instance.nombre;
       final bytes = await ReportePdf.generar(r, negocio: negocio);
-      final hoy = DateTime.now();
+      final inicio = ReportesService.inicioPeriodo(_rango, _fecha);
       final periodo = const ['dia', 'semana', 'mes'][_rango];
-      final archivo = 'Reporte-$periodo-${hoy.year}-${hoy.month.toString().padLeft(2, '0')}-'
-          '${hoy.day.toString().padLeft(2, '0')}.pdf';
+      final dia = _rango == 2 ? '' : '-${inicio.day.toString().padLeft(2, '0')}';
+      final archivo = 'Reporte-$periodo-${inicio.year}-'
+          '${inicio.month.toString().padLeft(2, '0')}$dia.pdf';
       await ReportePdf.compartir(bytes, archivo);
     } catch (_) {
       messenger.showSnackBar(
@@ -79,17 +119,26 @@ class _ReportesScreenState extends State<ReportesScreen> {
             _rango,
             controlador.cuentas,
             controlador.todos,
+            fecha: _fecha,
           );
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
               SegmentedTabs(
-                labels: const ['Hoy', 'Semana', 'Mes'],
+                labels: _nombresRango,
                 selected: _rango,
                 onChanged: (i) => setState(() => _rango = i),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
+              _SelectorPeriodo(
+                texto: ReportesService.nombrePeriodo(_rango, _fecha),
+                anterior: () => _mover(-1),
+                siguiente: _esPeriodoActual ? null : () => _mover(1),
+                elegir: _elegirFecha,
+                volverHoy: _esPeriodoActual ? null : () => setState(() => _fecha = DateTime.now()),
+              ),
+              const SizedBox(height: 12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(22),
                 child: SizedBox(
@@ -316,7 +365,7 @@ class _ReportesScreenState extends State<ReportesScreen> {
                 padding: EdgeInsets.only(top: 8),
                 child: Center(
                   child: Text(
-                    'El PDF incluye las gráficas del periodo elegido (hoy, semana o mes). '
+                    'El PDF incluye las gráficas del periodo elegido (día, semana o mes). '
                     'Puedes guardarlo, imprimirlo o mandarlo por WhatsApp o correo.',
                     textAlign: TextAlign.center,
                     style: AppText.caption,
@@ -326,6 +375,72 @@ class _ReportesScreenState extends State<ReportesScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Flechas para ir al periodo anterior o siguiente y botón con el nombre del
+/// periodo que abre el calendario.
+class _SelectorPeriodo extends StatelessWidget {
+  const _SelectorPeriodo({
+    required this.texto,
+    required this.anterior,
+    required this.siguiente,
+    required this.elegir,
+    required this.volverHoy,
+  });
+
+  final String texto;
+  final VoidCallback anterior;
+  final VoidCallback? siguiente;
+  final VoidCallback elegir;
+  final VoidCallback? volverHoy;
+
+  @override
+  Widget build(BuildContext context) {
+    return SoftCard(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'Anterior',
+            onPressed: anterior,
+            icon: const Icon(Icons.chevron_left_rounded),
+            color: AppColors.cafe,
+          ),
+          Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: elegir,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.calendar_month_outlined, size: 18, color: AppColors.cafe),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        texto,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.title,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (volverHoy != null)
+            TextButton(onPressed: volverHoy, child: const Text('Hoy')),
+          IconButton(
+            tooltip: 'Siguiente',
+            onPressed: siguiente,
+            icon: const Icon(Icons.chevron_right_rounded),
+            color: AppColors.cafe,
+          ),
+        ],
       ),
     );
   }

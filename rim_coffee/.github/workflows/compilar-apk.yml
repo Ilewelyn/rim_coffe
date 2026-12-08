@@ -6,6 +6,10 @@ name: Compilar APK
 on:
   push:
     branches: [main, master]
+    # Cambios solo de documentación o capturas no vuelven a compilar.
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
   workflow_dispatch:
 
 permissions:
@@ -41,10 +45,30 @@ jobs:
           grep -n "uses-permission\|receiver" android/app/src/main/AndroidManifest.xml
           grep -n "Desugaring\|desugar" android/app/build.gradle* || true
 
-      - name: Llave de firma fija (para que la huella SHA-1 no cambie)
+      # Firma de release: el keystore propio se guarda como secreto del
+      # repositorio (Settings → Secrets and variables → Actions):
+      #   KEYSTORE_BASE64, KEYSTORE_PASSWORD y KEY_ALIAS.
+      # Sin esos secretos se firma con la llave de prueba (solo para probar).
+      - name: Firma de la app (keystore de release)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           mkdir -p ~/.android
           cp tool/firma/debug.keystore ~/.android/debug.keystore
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > android/app/release.jks
+            printf 'storeFile=release.jks\nstorePassword=%s\nkeyPassword=%s\nkeyAlias=%s\n' \
+              "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" "${KEY_ALIAS:-rimcoffee}" > android/key.properties
+            echo "FIRMA=release" >> "$GITHUB_ENV"
+            echo "Se firma con el keystore de release del repositorio."
+          else
+            printf 'storeFile=%s\nstorePassword=android\nkeyPassword=android\nkeyAlias=androiddebugkey\n' \
+              "$HOME/.android/debug.keystore" > android/key.properties
+            echo "FIRMA=prueba" >> "$GITHUB_ENV"
+            echo "::warning::Falta el secreto KEYSTORE_BASE64: esta APK se firma con la llave de prueba."
+          fi
 
       - name: Paquetes
         run: flutter pub get
@@ -64,16 +88,52 @@ jobs:
       - name: Renombrar APK
         run: cp build/app/outputs/flutter-apk/app-release.apk rim-coffee.apk
 
+      - name: Ficha técnica, firma y SHA-256
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose --print-certs rim-coffee.apk > firma.txt 2>&1 || { cat firma.txt; exit 1; }
+          cat firma.txt
+          "$BT/aapt2" dump badging rim-coffee.apk > badging.txt
+          grep -E "^(package|sdkVersion|minSdkVersion|targetSdkVersion|uses-permission)" badging.txt || true
+          "$BT/aapt2" dump permissions rim-coffee.apk > permisos.txt
+          sha256sum rim-coffee.apk | cut -d' ' -f1 > sha256.txt
+          python3 tool/ficha_tecnica.py > FICHA_TECNICA.md
+          cat FICHA_TECNICA.md
+          cat FICHA_TECNICA.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Guardar APK (Artifacts)
         uses: actions/upload-artifact@v4
         with:
           name: rim-coffee-apk
-          path: rim-coffee.apk
+          path: |
+            rim-coffee.apk
+            FICHA_TECNICA.md
+
+      # Una publicación por versión (la de pubspec.yaml). Si esa versión ya
+      # está publicada no se vuelve a subir, para no borrar su conteo de
+      # descargas: sube el número de versión para publicar una nueva.
+      - name: Versión a publicar
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -m1 '^version:' pubspec.yaml | sed 's/version:[[:space:]]*//; s/+.*//')
+          echo "numero=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "publicar=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::La versión $V ya está publicada; la APK queda solo en Artifacts."
+          else
+            echo "publicar=si" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Publicar en Releases
+        if: steps.version.outputs.publicar == 'si'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-${{ github.run_number }}
-          name: Rim Coffee (compilación ${{ github.run_number }})
-          body: APK lista para instalar en Android. Descárgala abajo en "Assets".
-          files: rim-coffee.apk
+          tag_name: v${{ steps.version.outputs.numero }}
+          name: Rim Coffee ${{ steps.version.outputs.numero }}
+          make_latest: true
+          body_path: FICHA_TECNICA.md
+          files: |
+            rim-coffee.apk
+            FICHA_TECNICA.md

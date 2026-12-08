@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:rim_coffee/app/route_names.dart';
 import 'package:rim_coffee/app/theme.dart';
 import 'package:rim_coffee/core/constants/app_assets.dart';
 import 'package:rim_coffee/core/state/sesion_cliente.dart';
 import 'package:rim_coffee/core/widgets/widgets.dart';
 import 'package:rim_coffee/features/cliente/salida_discreta.dart';
 
-/// Pantalla final del cliente: "Listo, devuelve la tablet al mesero".
-/// Solo el PIN del personal sale de aquí: con el botón "Soy el mesero"
-/// (o, como antes, manteniendo presionado el logo).
+/// Pantalla que ve el cliente al enviar su pedido: "En un momento le
+/// entregamos su pedido". Puede volver al menú para agregar algo más (se suma
+/// a la misma cuenta). El personal sale del modo Cliente con el botón
+/// "Panel de administrador" y su código (o manteniendo presionado el logo).
 class DevuelveTabletScreen extends StatelessWidget {
   const DevuelveTabletScreen({super.key});
 
@@ -37,7 +39,7 @@ class DevuelveTabletScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     const Text(
-                      'Listo, devuelve la tablet al mesero',
+                      'En un momento le entregamos su pedido',
                       textAlign: TextAlign.center,
                       style: AppText.h1,
                     ),
@@ -53,14 +55,24 @@ class DevuelveTabletScreen extends StatelessWidget {
                     MesaTag('MESA ${sesion.mesa}'),
                     const SizedBox(height: 18),
                     const Text(
-                      'Un mesero te lo llevará a la mesa. El cobro se hace al final.',
+                      'Se lo llevamos a su mesa. El cobro se hace al final.',
                       textAlign: TextAlign.center,
                       style: AppText.caption,
                     ),
                     const SizedBox(height: 28),
                     RcButton(
-                      label: 'Soy quien atiende: ver el pedido',
-                      icon: Icons.lock_open_outlined,
+                      label: 'Agregar algo más',
+                      icon: Icons.add_shopping_cart_rounded,
+                      onPressed: () {
+                        sesion.seguirPidiendo();
+                        Navigator.of(context)
+                            .pushNamedAndRemoveUntil(Routes.home, (ruta) => false);
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    RcButton(
+                      label: 'Panel de administrador',
+                      icon: Icons.admin_panel_settings_outlined,
                       style: RcButtonStyle.outline,
                       onPressed: () => salirModoCliente(context),
                     ),

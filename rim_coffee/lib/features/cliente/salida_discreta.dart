@@ -11,13 +11,14 @@ Future<void> salirModoCliente(BuildContext context) async {
   final navegador = Navigator.of(context);
   final usuario = await pedirCodigo(
     context,
-    titulo: 'Recuperar la tablet',
-    mensaje: 'Escribe tu código para salir del modo Cliente y ver el pedido.',
+    titulo: 'Panel de administrador',
+    mensaje: 'Escribe tu código para salir del modo Cliente y ver los pedidos.',
   );
   if (usuario == null) {
     return;
   }
-  final habiaPedido = SesionCliente.instance.pedidoEnviado;
+  final sesion = SesionCliente.instance;
+  final habiaPedido = sesion.pedidoEnviado || sesion.yaPidio;
   UsuariosController.instance.iniciarTurno(usuario);
   SesionCliente.instance.salir();
   navegador.pushNamedAndRemoveUntil(

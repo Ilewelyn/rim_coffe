@@ -8,6 +8,9 @@ class AppAssets {
 
   static const String logo = '$_base/logo/logo.png';
 
+  /// Ícono de la plataforma (el mismo del ícono de la app), para el splash.
+  static const String iconoApp = '$_base/logo/icono_tienda.png';
+
   static const String splash = '$_base/branding/splash.jpg';
   static const String bienvenida = '$_base/branding/bienvenida.jpg';
   static const String heroMenu = '$_base/branding/hero_menu.jpg';

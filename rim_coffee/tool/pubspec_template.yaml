@@ -1,13 +1,15 @@
 name: rim_coffee
 description: Rim Coffee - tablet de mostrador para cafeterías (base de datos en la nube con Supabase y copia local SQLite, usuarios con código, pedidos por mesa, cobro y reportes).
 publish_to: 'none'
-version: 5.1.0+7
+version: 5.3.1+10
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
 
 dependencies:
   flutter:
+    sdk: flutter
+  flutter_localizations:
     sdk: flutter
   shared_preferences: ^2.3.0
   image_picker: ^1.1.2
@@ -37,9 +39,9 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "assets/images/logo/logo.png"
+  image_path: "assets/images/logo/icono_app.png"
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/images/logo/icono_frente.png"
+  adaptive_icon_foreground: "assets/images/logo/icono_app_frente.png"
   min_sdk_android: 21
 
 flutter:

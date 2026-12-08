@@ -3,74 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rim Coffee · Descargar</title>
+<title>Rim Coffee · El mostrador digital para tu cafetería</title>
+<meta name="description" content="Descarga Rim Coffee para Android: menú, mesas, pedidos, cobro y reportes para cafeterías.">
 <link rel="icon" href="img/logo.png">
 <style>
-  :root { --marino: #173650; --turquesa: #237f86; --naranja: #e8913f; --claro: #cfe7ea; }
+  :root { --marino: #173650; --turquesa: #237f86; --naranja: #e8913f; --claro: #cfe7ea;
+          --cafe: #4a2c1d; --gris: #5b6470; --linea: #e3e6ea; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
-         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff;
-         background: linear-gradient(135deg, var(--marino), var(--turquesa)); }
-  main { width: 100%; max-width: 440px; text-align: center; }
-  .logo { width: 132px; height: 132px; padding: 18px; background: #fff; border-radius: 34px;
-          box-shadow: 0 14px 30px rgba(0,0,0,.3); }
-  h1 { margin: 22px 0 4px; font-size: 2.3rem; letter-spacing: .3px; }
-  .lema { margin: 0 0 26px; color: var(--claro); }
-  .datos { display: flex; gap: 12px; justify-content: center; margin-bottom: 26px; }
-  .dato { flex: 1; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16);
-          border-radius: 16px; padding: 12px 8px; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2933; background: #f6f8f9; }
+  a { color: inherit; }
+
+  /* Portada */
+  .portada { background: linear-gradient(135deg, var(--marino), var(--turquesa)); color: #fff; padding: 56px 20px 64px; text-align: center; }
+  .portada .contenido { max-width: 460px; margin: 0 auto; }
+  .logo { width: 128px; height: 128px; padding: 18px; background: #fff; border-radius: 34px; box-shadow: 0 14px 30px rgba(0,0,0,.3); }
+  h1 { margin: 20px 0 4px; font-size: 2.4rem; letter-spacing: .3px; }
+  .lema { margin: 0 0 26px; color: var(--claro); font-size: 1.05rem; }
+  .datos { display: flex; gap: 12px; justify-content: center; margin-bottom: 24px; }
+  .dato { flex: 1; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 16px; padding: 12px 8px; }
   .dato b { display: block; font-size: 1.5rem; }
   .dato span { font-size: .85rem; color: var(--claro); }
-  .boton { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%;
-           padding: 18px 20px; border-radius: 18px; background: var(--naranja); color: #fff;
-           font-size: 1.2rem; font-weight: 700; text-decoration: none;
-           box-shadow: 0 10px 24px rgba(0,0,0,.25); transition: transform .12s, filter .12s; }
+  .boton { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 18px 20px;
+           border-radius: 18px; background: var(--naranja); color: #fff; font-size: 1.2rem; font-weight: 700;
+           text-decoration: none; box-shadow: 0 10px 24px rgba(0,0,0,.25); transition: transform .12s, filter .12s; }
   .boton:hover { filter: brightness(1.06); transform: translateY(-1px); }
   .boton:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .nota { margin-top: 14px; font-size: .85rem; color: var(--claro); }
-  .enlaces { margin-top: 22px; font-size: .9rem; }
-  .enlaces a { color: #fff; }
+  .nota { margin: 12px 0 0; font-size: .85rem; color: var(--claro); }
+
+  /* Secciones */
+  section { max-width: 1040px; margin: 0 auto; padding: 48px 20px 8px; }
+  h2 { margin: 0 0 6px; font-size: 1.6rem; color: var(--marino); }
+  .sub { margin: 0 0 22px; color: var(--gris); }
+  .funciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .funcion { background: #fff; border: 1px solid var(--linea); border-radius: 16px; padding: 18px; }
+  .funcion h3 { margin: 0 0 4px; font-size: 1.05rem; color: var(--cafe); }
+  .funcion p { margin: 0; color: var(--gris); font-size: .95rem; }
+
+  /* Capturas */
+  .pestanas { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .pestanas button { border: 1px solid var(--linea); background: #fff; color: var(--marino); padding: 9px 16px;
+                     border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; }
+  .pestanas button[aria-selected="true"] { background: var(--turquesa); border-color: var(--turquesa); color: #fff; }
+  .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+  .galeria[hidden], .pestanas button[hidden], section[hidden] { display: none; }
+  figure { margin: 0; background: #fff; border: 1px solid var(--linea); border-radius: 18px; padding: 10px; text-align: center; }
+  figure img { width: 100%; aspect-ratio: 9 / 19.5; object-fit: cover; border-radius: 12px; background: #eef2f4; display: block; }
+  figure.sin-imagen img { display: none; }
+  figure.sin-imagen::before { content: "Captura pendiente"; display: grid; place-items: center; aspect-ratio: 9 / 19.5;
+                              border-radius: 12px; background: #eef2f4; color: var(--gris); font-size: .9rem; }
+  figcaption { margin-top: 8px; font-size: .9rem; font-weight: 600; color: var(--marino); }
+
+  footer { text-align: center; color: var(--gris); font-size: .9rem; padding: 40px 20px; }
+  footer a { color: var(--turquesa); }
 </style>
 </head>
 <body>
-<main>
-  <img class="logo" src="img/logo.png" alt="Logo de Rim Coffee">
-  <h1>Rim Coffee</h1>
-  <p class="lema">El mostrador digital para tu cafetería</p>
 
-  <div class="datos" aria-live="polite">
-    <div class="dato"><b id="version">…</b><span>versión</span></div>
-    <div class="dato"><b id="descargas">…</b><span>descargas</span></div>
+<header class="portada">
+  <div class="contenido">
+    <img class="logo" src="img/logo.png" alt="Logo de Rim Coffee">
+    <h1>Rim Coffee</h1>
+    <p class="lema">El mostrador digital para tu cafetería</p>
+
+    <div class="datos" aria-live="polite">
+      <div class="dato"><b id="version">…</b><span>versión</span></div>
+      <div class="dato"><b id="descargas">…</b><span>descargas</span></div>
+    </div>
+
+    <a class="boton" href="https://github.com/Ilewelyn/rim-coffee-app/releases/latest/download/rim-coffee.apk">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v13"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/>
+      </svg>
+      Descargar APK
+    </a>
+    <p class="nota">Android 7.0 o superior. Al abrir el archivo, permite <em>Instalar apps de origen desconocido</em>.</p>
+  </div>
+</header>
+
+<section>
+  <h2>Qué hace</h2>
+  <p class="sub">Una tablet en el mostrador, una cuenta por negocio y un código personal para cada quien.</p>
+  <div class="funciones">
+    <div class="funcion"><h3>Beneficiario</h3><p>Reportes de ventas por día, semana y mes (también en PDF), usuarios, códigos y datos del negocio.</p></div>
+    <div class="funcion"><h3>Administrador</h3><p>Mesas, pedidos y sus estados, cuenta de cada mesa y cobro. Entra con su código.</p></div>
+    <div class="funcion"><h3>Cliente</h3><p>Pide desde la tablet: elige del menú, revisa su pedido y lo envía. No puede salir del modo cliente.</p></div>
+    <div class="funcion"><h3>En la nube</h3><p>La misma cuenta en varios dispositivos, y funciona sin internet: sube los cambios al volver la conexión.</p></div>
+  </div>
+</section>
+
+<section id="capturas">
+  <h2>Capturas desde un dispositivo</h2>
+  <p class="sub">Pruebas de las interfaces principales en un celular Android.</p>
+
+  <div class="pestanas" role="tablist">
+    <button role="tab" aria-selected="true" data-rol="beneficiario">Beneficiario</button>
+    <button role="tab" aria-selected="false" data-rol="administrador">Administrador</button>
+    <button role="tab" aria-selected="false" data-rol="cliente">Cliente</button>
   </div>
 
-  <a class="boton" id="descargar"
-     href="https://github.com/Ilewelyn/rim_coffe/releases/latest/download/rim-coffee.apk">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
-         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 3v13"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/>
-    </svg>
-    Descargar APK
-  </a>
-  <p class="nota">Android 7.0 o superior. Al abrir el archivo, permite <em>Instalar apps de origen desconocido</em>.</p>
+  <div class="galeria" data-rol="beneficiario">
+    <figure><img src="capturas/beneficiario/01-panel.png" alt="Panel del beneficiario"><figcaption>Panel</figcaption></figure>
+    <figure><img src="capturas/beneficiario/02-reportes.png" alt="Reportes"><figcaption>Reportes</figcaption></figure>
+    <figure><img src="capturas/beneficiario/03-usuarios.png" alt="Usuarios y códigos"><figcaption>Usuarios y códigos</figcaption></figure>
+    <figure><img src="capturas/beneficiario/04-negocio.png" alt="Datos del negocio"><figcaption>Negocio</figcaption></figure>
+  </div>
+  <div class="galeria" data-rol="administrador" hidden>
+    <figure><img src="capturas/administrador/01-turno.png" alt="Código de turno"><figcaption>Código de turno</figcaption></figure>
+    <figure><img src="capturas/administrador/02-mesas.png" alt="Mesas"><figcaption>Mesas</figcaption></figure>
+    <figure><img src="capturas/administrador/03-pedidos.png" alt="Pedidos"><figcaption>Pedidos</figcaption></figure>
+    <figure><img src="capturas/administrador/04-cobrar.png" alt="Cuenta y cobro"><figcaption>Cuenta y cobro</figcaption></figure>
+  </div>
+  <div class="galeria" data-rol="cliente" hidden>
+    <figure><img src="capturas/cliente/01-bienvenida.png" alt="Bienvenida"><figcaption>Bienvenida</figcaption></figure>
+    <figure><img src="capturas/cliente/02-menu.png" alt="Menú"><figcaption>Menú</figcaption></figure>
+    <figure><img src="capturas/cliente/03-mi-pedido.png" alt="Mi pedido"><figcaption>Mi pedido</figcaption></figure>
+    <figure><img src="capturas/cliente/04-pedido-enviado.png" alt="Pedido enviado"><figcaption>Pedido enviado</figcaption></figure>
+  </div>
+</section>
 
-  <p class="enlaces">
-    <a href="https://github.com/Ilewelyn/rim_coffe">Código en GitHub</a> ·
-    <a href="https://github.com/Ilewelyn/rim_coffe/releases">Todas las versiones</a> ·
-    <a href="privacidad.html">Privacidad</a>
-  </p>
-</main>
+<footer>
+  <a href="https://github.com/Ilewelyn/rim-coffee-app">Código en GitHub</a> ·
+  <a href="https://github.com/Ilewelyn/rim-coffee-app/releases">Todas las versiones</a> ·
+  <a href="privacidad.html">Privacidad</a>
+  <br>Rim Coffee · Desarrollo de Aplicaciones Móviles · UTNG
+</footer>
+
 <script>
+  // Pestañas de las capturas.
+  const botones = document.querySelectorAll('.pestanas button');
+  botones.forEach(b => b.addEventListener('click', () => {
+    botones.forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+    document.querySelectorAll('.galeria').forEach(g => { g.hidden = g.dataset.rol !== b.dataset.rol; });
+  }));
+
+  // Solo se muestran las capturas que sí existen. Si un rol todavía no
+  // tiene ninguna, se oculta su pestaña.
+  function revisarRoles() {
+    let primera = null;
+    botones.forEach(b => {
+      const g = document.querySelector('.galeria[data-rol="' + b.dataset.rol + '"]');
+      const hay = g.querySelector('figure') !== null;
+      b.hidden = !hay;
+      if (hay && !primera) primera = b;
+    });
+    document.getElementById('capturas').hidden = !primera;
+    const activa = [...botones].find(b => b.getAttribute('aria-selected') === 'true');
+    if (primera && (!activa || activa.hidden)) primera.click();
+  }
+  document.querySelectorAll('figure img').forEach(img => {
+    img.loading = 'eager';
+    const quitar = () => { img.closest('figure').remove(); revisarRoles(); };
+    img.addEventListener('error', quitar);
+    if (img.complete && img.naturalWidth === 0) quitar();
+  });
+
   // Versión y descargas reales, tomadas de las publicaciones (Releases) del repositorio.
   (async () => {
     const v = document.getElementById('version');
     const d = document.getElementById('descargas');
     try {
-      const r = await fetch('https://api.github.com/repos/Ilewelyn/rim_coffe/releases?per_page=100');
+      const r = await fetch('https://api.github.com/repos/Ilewelyn/rim-coffee-app/releases?per_page=100');
       if (!r.ok) throw new Error(r.status);
       const publicaciones = (await r.json()).filter(p => !p.draft);
       const total = publicaciones.reduce((suma, p) =>
-        suma + p.assets.filter(a => a.name.endsWith('.apk'))
-                       .reduce((s, a) => s + a.download_count, 0), 0);
+        suma + p.assets.filter(a => a.name.endsWith('.apk')).reduce((s, a) => s + a.download_count, 0), 0);
       const ultima = publicaciones.find(p => !p.prerelease);
       v.textContent = ultima ? ultima.tag_name.replace(/^v/, '') : '—';
       d.textContent = total.toLocaleString('es-MX');

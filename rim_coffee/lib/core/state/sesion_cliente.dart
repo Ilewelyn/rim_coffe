@@ -19,8 +19,13 @@ class SesionCliente {
   String atiende = '';
   String nombre = '';
 
-  /// El cliente ya envió su pedido: toca devolver la tablet al mesero.
+  /// El cliente acaba de enviar su pedido: se muestra "En un momento le
+  /// entregamos su pedido".
   bool pedidoEnviado = false;
+
+  /// El cliente ya envió al menos un pedido en esta visita (aunque después
+  /// haya vuelto al menú para agregar más).
+  bool yaPidio = false;
 
   void cargar() {
     final raw = AppStorage.leer(_clave);
@@ -34,6 +39,7 @@ class SesionCliente {
     atiende = j['atiende'] as String? ?? '';
     nombre = j['nombre'] as String? ?? '';
     pedidoEnviado = j['pedidoEnviado'] as bool? ?? false;
+    yaPidio = j['yaPidio'] as bool? ?? pedidoEnviado;
   }
 
   void _guardar() {
@@ -45,6 +51,7 @@ class SesionCliente {
         'atiende': atiende,
         'nombre': nombre,
         'pedidoEnviado': pedidoEnviado,
+        'yaPidio': yaPidio,
       }),
     );
   }
@@ -57,6 +64,7 @@ class SesionCliente {
     atiende = quienAtiende;
     nombre = '';
     pedidoEnviado = false;
+    yaPidio = false;
     CarritoController.instance.vaciar();
     _guardar();
   }
@@ -68,6 +76,14 @@ class SesionCliente {
 
   void marcarPedidoEnviado() {
     pedidoEnviado = true;
+    yaPidio = true;
+    _guardar();
+  }
+
+  /// Después de enviar, el cliente vuelve al menú para pedir algo más.
+  /// Lo nuevo se suma a la misma cuenta de la mesa como otra ronda.
+  void seguirPidiendo() {
+    pedidoEnviado = false;
     _guardar();
   }
 
@@ -75,6 +91,7 @@ class SesionCliente {
   void salir() {
     activo = false;
     pedidoEnviado = false;
+    yaPidio = false;
     nombre = '';
     CarritoController.instance.vaciar();
     _guardar();

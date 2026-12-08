@@ -15,3 +15,9 @@ coverage/
 /android/
 /web/
 /rim-coffee.apk
+
+# Firma de release: nunca al repositorio
+*.jks
+*.keystore
+!tool/firma/debug.keystore
+key.properties

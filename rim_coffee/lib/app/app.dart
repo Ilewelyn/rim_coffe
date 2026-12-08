@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_router.dart';
 import 'route_names.dart';
@@ -13,6 +14,10 @@ class RimCoffeeApp extends StatelessWidget {
       title: 'Rim Coffee',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
+      // Textos del sistema (calendario, copiar/pegar) en español.
+      locale: const Locale('es', 'MX'),
+      supportedLocales: const [Locale('es', 'MX'), Locale('es'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       initialRoute: Routes.splash,
       onGenerateRoute: AppRouter.onGenerateRoute,
       builder: (context, child) {

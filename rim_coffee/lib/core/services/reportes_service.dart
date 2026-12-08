@@ -135,17 +135,105 @@ class ReportesService {
 
   static const List<String> _letras = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
-  /// [rango]: 0 = hoy, 1 = últimos 7 días, 2 = últimos 28 días.
+  /// Primer día del periodo [rango] que contiene a [fecha]:
+  /// 0 = ese día, 1 = el lunes de esa semana, 2 = el día 1 de ese mes.
+  static DateTime inicioPeriodo(int rango, DateTime fecha) {
+    final dia = DateTime(fecha.year, fecha.month, fecha.day);
+    if (rango == 0) {
+      return dia;
+    }
+    if (rango == 1) {
+      return DateTime(dia.year, dia.month, dia.day - (dia.weekday - 1));
+    }
+    return DateTime(dia.year, dia.month);
+  }
+
+  /// Primer día del periodo siguiente (el periodo es [inicio, fin)).
+  static DateTime finPeriodo(int rango, DateTime fecha) {
+    final i = inicioPeriodo(rango, fecha);
+    if (rango == 0) {
+      return DateTime(i.year, i.month, i.day + 1);
+    }
+    if (rango == 1) {
+      return DateTime(i.year, i.month, i.day + 7);
+    }
+    return DateTime(i.year, i.month + 1);
+  }
+
+  /// Mueve [fecha] [pasos] periodos (negativo = hacia atrás).
+  static DateTime moverPeriodo(int rango, DateTime fecha, int pasos) {
+    final i = inicioPeriodo(rango, fecha);
+    if (rango == 0) {
+      return DateTime(i.year, i.month, i.day + pasos);
+    }
+    if (rango == 1) {
+      return DateTime(i.year, i.month, i.day + 7 * pasos);
+    }
+    return DateTime(i.year, i.month + pasos);
+  }
+
+  /// Nombre corto del periodo para mostrarlo en pantalla ("Hoy", "Ayer",
+  /// "Esta semana", "24 nov – 30 nov", "Noviembre 2026"...).
+  static String nombrePeriodo(int rango, DateTime fecha, {DateTime? ahora}) {
+    final ref = ahora ?? DateTime.now();
+    final i = inicioPeriodo(rango, fecha);
+    final actual = inicioPeriodo(rango, ref);
+    final anterior = moverPeriodo(rango, ref, -1);
+    if (rango == 0) {
+      if (i == actual) {
+        return 'Hoy';
+      }
+      if (i == anterior) {
+        return 'Ayer';
+      }
+      final anio = i.year == ref.year ? '' : ' ${i.year}';
+      return '${_cap(fechaLarga(i))}$anio';
+    }
+    if (rango == 1) {
+      if (i == actual) {
+        return 'Esta semana';
+      }
+      if (i == anterior) {
+        return 'Semana pasada';
+      }
+      final f = DateTime(i.year, i.month, i.day + 6);
+      final anio = f.year == ref.year ? '' : ' ${f.year}';
+      return '${_diaMes(i)} – ${_diaMes(f)}$anio';
+    }
+    if (i == actual) {
+      return 'Este mes';
+    }
+    if (i == anterior) {
+      return 'Mes pasado';
+    }
+    return '${_cap(_mesesNombre[i.month - 1])} ${i.year}';
+  }
+
+  static const List<String> _mesesNombre = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto',
+    'septiembre', 'octubre', 'noviembre', 'diciembre',
+  ];
+
+  static String _cap(String t) => t.isEmpty ? t : t[0].toUpperCase() + t.substring(1);
+
+  static String _diaMes(DateTime f) => '${f.day} ${_mesesNombre[f.month - 1].substring(0, 3)}';
+
+  /// [rango]: 0 = día, 1 = semana (lunes a domingo), 2 = mes.
+  /// [fecha]: cualquier día dentro del periodo que se quiere ver
+  /// (por defecto, hoy). Así se pueden consultar días, semanas y meses pasados.
   static ResumenReporte calcular(
     int rango,
     List<CuentaMesa> cuentas,
     List<Pedido> pedidos, {
     DateTime? ahora,
+    DateTime? fecha,
   }) {
     final ref = ahora ?? DateTime.now();
-    final manana = DateTime(ref.year, ref.month, ref.day + 1);
+    final dia = fecha ?? ref;
+    final inicio = inicioPeriodo(rango, dia);
+    final manana = finPeriodo(rango, dia);
+    final nombre = nombrePeriodo(rango, dia, ahora: ref);
 
-    late DateTime inicio;
     late List<String> etiquetas;
     late List<double> valores;
     late String titulo;
@@ -153,37 +241,46 @@ class ReportesService {
     int Function(DateTime) cubeta = (_) => 0;
 
     if (rango == 0) {
-      inicio = DateTime(ref.year, ref.month, ref.day);
-      titulo = 'Ventas de hoy';
-      periodo = 'hoy';
+      titulo = nombre == 'Hoy'
+          ? 'Ventas de hoy'
+          : nombre == 'Ayer'
+              ? 'Ventas de ayer'
+              : 'Ventas del ${fechaLarga(inicio).toLowerCase()}';
+      periodo = nombre == 'Hoy'
+          ? 'hoy (${fechaCorta(inicio)})'
+          : nombre == 'Ayer'
+              ? 'ayer (${fechaCorta(inicio)})'
+              : 'el ${fechaCorta(inicio)}';
       etiquetas = ['8h', '10h', '12h', '14h', '16h', '18h', '20h'];
       valores = List<double>.filled(7, 0);
       cubeta = (f) => ((f.hour - 8) ~/ 2).clamp(0, 6).toInt();
     } else if (rango == 1) {
-      final base = DateTime(ref.year, ref.month, ref.day - 6);
-      inicio = base;
-      titulo = 'Ventas de la semana';
-      periodo = 'la semana';
-      etiquetas = [
-        for (var i = 0; i < 7; i++)
-          _letras[DateTime(ref.year, ref.month, ref.day - 6 + i).weekday - 1],
-      ];
+      final ultimo = DateTime(inicio.year, inicio.month, inicio.day + 6);
+      titulo = nombre == 'Esta semana'
+          ? 'Ventas de esta semana'
+          : nombre == 'Semana pasada'
+              ? 'Ventas de la semana pasada'
+              : 'Ventas de la semana del ${_diaMes(inicio)} al ${_diaMes(ultimo)}';
+      periodo = 'la semana del ${fechaCorta(inicio)} al ${fechaCorta(ultimo)}';
+      etiquetas = List<String>.of(_letras);
       valores = List<double>.filled(7, 0);
       cubeta = (f) {
-        final dia = DateTime(f.year, f.month, f.day);
-        return dia.difference(base).inDays.clamp(0, 6).toInt();
+        final d = DateTime(f.year, f.month, f.day);
+        return d.difference(inicio).inDays.clamp(0, 6).toInt();
       };
     } else {
-      final base = DateTime(ref.year, ref.month, ref.day - 27);
-      inicio = base;
-      titulo = 'Ventas del último mes';
-      periodo = 'el mes';
-      etiquetas = ['S1', 'S2', 'S3', 'S4'];
-      valores = List<double>.filled(4, 0);
-      cubeta = (f) {
-        final dia = DateTime(f.year, f.month, f.day);
-        return (dia.difference(base).inDays ~/ 7).clamp(0, 3).toInt();
-      };
+      final mes = '${_mesesNombre[inicio.month - 1]} ${inicio.year}';
+      titulo = 'Ventas de $mes';
+      periodo = mes;
+      // Barras por semanas del mes: 1–7, 8–14, 15–21, 22–28 y 29–fin.
+      final diasMes = DateTime(inicio.year, inicio.month + 1, 0).day;
+      final grupos = (diasMes + 6) ~/ 7;
+      etiquetas = [
+        for (var g = 0; g < grupos; g++)
+          '${g * 7 + 1}-${(g * 7 + 7).clamp(1, diasMes)}',
+      ];
+      valores = List<double>.filled(grupos, 0);
+      cubeta = (f) => ((f.day - 1) ~/ 7).clamp(0, grupos - 1).toInt();
     }
 
     bool enRango(DateTime f) => !f.isBefore(inicio) && f.isBefore(manana);

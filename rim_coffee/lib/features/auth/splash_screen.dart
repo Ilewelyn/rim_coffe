@@ -78,7 +78,7 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Container(
                       width: 150,
                       height: 150,
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(38),
@@ -90,7 +90,7 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ],
                       ),
-                      child: const AppImage(AppAssets.logo, fit: BoxFit.contain),
+                      child: const AppImage(AppAssets.iconoApp, fit: BoxFit.contain),
                     ),
                   ),
                 ),

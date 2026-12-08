@@ -41,7 +41,27 @@ class GoogleAuth {
 
   /// Solo en Android y cuando ya está el ID de cliente web de Google
   /// (ver NubeConfig y GOOGLE_LOGIN.md).
-  static bool get disponible => !kIsWeb && NubeConfig.googleWebClientId.isNotEmpty;
+  ///
+  /// También se oculta en celulares sin servicios de Google (por ejemplo
+  /// los Huawei recientes): ahí solo se usa correo y contraseña.
+  static bool get disponible =>
+      !kIsWeb && _hayServiciosGoogle && NubeConfig.googleWebClientId.isNotEmpty;
+
+  static bool _hayServiciosGoogle = true;
+  static const _canal = MethodChannel('rim_coffee/dispositivo');
+
+  /// Pregunta a Android si el celular tiene los servicios de Google.
+  /// Se llama una vez al abrir la app.
+  static Future<void> revisarDispositivo() async {
+    if (kIsWeb) return;
+    try {
+      final hay = await _canal.invokeMethod<bool>('tieneServiciosGoogle');
+      _hayServiciosGoogle = hay ?? true;
+    } catch (_) {
+      // Si no se puede saber, se deja el botón como antes.
+      _hayServiciosGoogle = true;
+    }
+  }
 
   static final GoogleSignIn _google = GoogleSignIn(
     scopes: const ['email'],

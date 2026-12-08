@@ -1,11 +1,47 @@
-# ☕ Rim Coffee: mostrador digital para cafeterías
+<div align="center">
 
-Proyecto en parejas de **Desarrollo de Aplicaciones Móviles** (UTNG), hecho con Flutter y Material 3.
-Primer cliente: **Rimbaud's Coffee**. La app sirve para **cualquier cafetería**: cada negocio pone su nombre, logo, menú, mesas y usuarios.
+<img src="docs/img/logo.png" alt="Logo de Rim Coffee" width="140">
 
-> Los datos se guardan en una **base de datos en la nube (Supabase / PostgreSQL)**: entras con la misma cuenta en cualquier tablet o celular y ves el mismo negocio.
-> Cada dispositivo guarda además una copia en **SQLite** (`rim_coffee.db`), así que sigue funcionando sin internet y sube los cambios al volver la conexión.
-> Las contraseñas y los códigos se guardan cifrados (SHA-256 con sal).
+# Rim Coffee
+
+**El mostrador digital para cafeterías:** menú, mesas, pedidos, cobro y reportes en una tablet o celular.
+
+[![Versión](https://img.shields.io/github/v/release/Ilewelyn/rim-coffee-app?label=versi%C3%B3n&color=237F86&style=for-the-badge)](https://github.com/Ilewelyn/rim-coffee-app/releases/latest)
+[![Descargas](https://img.shields.io/github/downloads/Ilewelyn/rim-coffee-app/total?label=descargas&color=E8913F&style=for-the-badge)](https://github.com/Ilewelyn/rim-coffee-app/releases)
+[![Android](https://img.shields.io/badge/Android-7.0%2B-173650?style=for-the-badge&logo=android&logoColor=white)](#requisitos)
+[![Flutter](https://img.shields.io/badge/Flutter-Material%203-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
+
+<a href="https://github.com/Ilewelyn/rim-coffee-app/releases/latest/download/rim-coffee.apk">
+  <img src="docs/img/boton-descargar.svg" alt="Descargar APK" width="320">
+</a>
+
+<sub>Descarga la última versión firmada. El contador de descargas lo lleva GitHub.<br>
+<a href="https://ilewelyn.github.io/rim-coffee-app/">Página de descarga</a> · <a href="https://github.com/Ilewelyn/rim-coffee-app/releases">Todas las versiones</a> · <a href="CHANGELOG.md">Cambios</a> · <a href="docs/privacidad.html">Privacidad</a></sub>
+
+</div>
+
+---
+
+Proyecto de **Desarrollo de Aplicaciones Móviles** (UTNG), hecho con Flutter. Primer cliente: **Rimbaud's Coffee**,
+pero la app sirve para **cualquier cafetería**: cada negocio pone su nombre, logo, menú, mesas y usuarios.
+
+- **En la nube (Supabase / PostgreSQL):** entras con la misma cuenta en cualquier tablet o celular y ves el mismo negocio.
+- **Sin internet también funciona:** cada dispositivo guarda una copia en **SQLite** y sube los cambios al volver la conexión.
+- **Seguro:** contraseñas y códigos cifrados (SHA-256 con sal), y cada negocio solo ve sus propios datos.
+
+<a id="requisitos"></a>
+
+| | |
+|---|---|
+| **Versión** | 5.3.1 (código 10) |
+| **Requisitos** | Android 7.0 o superior (API 24) · internet para sincronizar |
+| **Instalación** | Toca **Descargar APK**, abre el archivo y permite *Instalar apps de origen desconocido* si Android lo pide |
+| **Equipo** | *(nombres de los integrantes)* |
+
+## Capturas y manual
+
+- Capturas de cada interfaz, tomadas en un celular Android: carpeta [`screenshots/`](screenshots) (general, cliente, administrador y beneficiario).
+- Manual de uso paso a paso por rol: [`MANUAL_DE_USUARIO.md`](../MANUAL_DE_USUARIO.md).
 
 ---
 
@@ -23,8 +59,8 @@ Una tablet en el mostrador, **una cuenta por negocio** (correo y contraseña, o 
 
 1. Se inicia sesión con la cuenta del negocio. Aparece **"¿Quién atiende?"** y la persona escribe su código.
 2. *Mesas* → mesa libre → se elige quién atiende (por defecto, quien tiene el turno) → **Entregar la tablet al cliente**.
-3. El cliente escribe su nombre, arma su pedido y lo envía. Aparece "Devuelve la tablet".
-4. Quien atiende toca *Soy quien atiende: ver el pedido* (o mantiene presionado el logo) y escribe **su código**. La app abre **Pedidos** con su turno.
+3. El cliente escribe su nombre, arma su pedido y lo envía. Aparece "En un momento le entregamos su pedido": puede volver con *Agregar algo más* (se suma a la misma cuenta) o el personal toca *Panel de administrador* y escribe su código.
+4. Quien atiende toca *Panel de administrador* (o mantiene presionado el logo) y escribe **su código**. La app abre **Pedidos** con su turno.
 5. Cambia estados (Recibido → En preparación → Listo → Entregado) y **cobra**. Queda registrado quién atendió y quién cobró.
 6. Si alguien no tiene un permiso (por ejemplo, cobrar), la app pide el código de alguien que sí lo tenga.
 
@@ -33,7 +69,7 @@ Una tablet en el mostrador, **una cuenta por negocio** (correo y contraseña, o 
 - *Mi turno → Cambiar mi código*: cualquier usuario (pide el código actual).
 - *Mi turno → Cambiar de usuario*: bloquea la tablet para que entre otra persona.
 - *Panel → Usuarios*: altas, bajas, reactivar, rol, permisos y **restablecer códigos olvidados**.
-- *Panel → Seguridad*: cambiar la contraseña de la cuenta, vincular Google, respaldo y borrar datos.
+- *Panel → Seguridad*: cambiar la contraseña de la cuenta, vincular Google y ver la base de datos.
 - *Panel → Negocio*: logo (desde la galería), nombre, eslogan, teléfono, horario, mesas y categorías del menú.
 - *¿Olvidaste tu contraseña?* en el login: se confirma con el código del beneficiario (o con Google) y se crea una nueva.
 
@@ -41,14 +77,18 @@ Seguridad: códigos de 4 a 6 dígitos y **únicos por negocio** (con el código 
 
 ## 2. Obtener la APK
 
-### Opción A: GitHub la compila (recomendado)
+La forma normal es el botón **Descargar APK** de arriba: siempre baja la última versión publicada.
 
-1. Sube esta carpeta a un repositorio de GitHub (rama `main`).
-2. GitHub ejecuta solo el flujo **Compilar APK** (`.github/workflows/compilar-apk.yml`): revisa el código, corre las pruebas y compila.
-3. Descarga `rim-coffee.apk` desde **Releases** (o *Actions → la ejecución → Artifacts*).
-4. En el celular o la tablet, abre el archivo y permite "instalar apps de origen desconocido".
+### Cómo se publica cada versión
 
-### Opción B: en tu computadora
+1. Se cambia el número en `pubspec.yaml` (`version: 5.3.1+10` → versión 5.3.1, código 10) y se sube a `main`.
+2. GitHub ejecuta el flujo **Compilar APK** (`.github/workflows/compilar-apk.yml`): revisa el código, corre las pruebas,
+   compila en modo *release*, firma con el keystore y genera la ficha técnica.
+3. Si esa versión no existía, crea la publicación **v5.3.1** en *Releases* con `rim-coffee.apk` y `FICHA_TECNICA.md`.
+   El botón de descarga y los contadores de versión y descargas se actualizan solos.
+4. Si la versión ya existía, no la vuelve a subir (así no se pierde su conteo de descargas); la APK queda en *Actions → Artifacts*.
+
+### Compilar en tu computadora
 
 1. Abre en VS Code la carpeta donde está `pubspec.yaml`.
 2. En la terminal: `.\setup.bat` (genera Android y web, descarga paquetes y crea el ícono; solo una vez).
@@ -59,10 +99,38 @@ En Mac o Linux, sin `setup.bat`: `flutter create --platforms=android,web --org c
 restaura `tool/main_template.dart` como `lib/main.dart` y `tool/pubspec_template.yaml` como `pubspec.yaml` →
 `flutter pub get` → `dart run flutter_launcher_icons` → `flutter run`.
 
+### Firma de la APK (keystore de release)
+
+Las APK de **Releases** son de tipo *release* y van firmadas con el keystore propio `rim-coffee-release.jks`
+(alias `rimcoffee`, RSA 2048, válido hasta 2054). El keystore **no** está en el repositorio: GitHub Actions lo toma de los
+secretos del repositorio (*Settings → Secrets and variables → Actions*):
+
+| Secreto | Contenido |
+|---|---|
+| `KEYSTORE_BASE64` | el archivo `.jks` en base64 |
+| `KEYSTORE_PASSWORD` | contraseña del keystore y de la llave |
+| `KEY_ALIAS` | `rimcoffee` |
+
+Cada compilación publica junto a la APK su **ficha técnica** (`FICHA_TECNICA.md`): versión, fecha, Android mínimo y
+objetivo, SHA-256 del archivo, huellas del certificado y permisos con su justificación. La genera
+`tool/ficha_tecnica.py` leyendo la APK ya firmada, así que siempre coincide con el archivo.
+Para comprobar la firma: `apksigner verify --print-certs rim-coffee.apk`.
+
+### Permisos
+
+| Permiso | Para qué |
+|---|---|
+| `INTERNET` | Sincronizar con la nube e iniciar sesión |
+| `POST_NOTIFICATIONS` | Avisos de mesa abierta más de 2 h y de pedido sin iniciar |
+| `RECEIVE_BOOT_COMPLETED` | Reprogramar esos avisos después de reiniciar el dispositivo |
+
+No pide ubicación, cámara, micrófono, contactos, SMS, llamadas ni accesibilidad.
+
 ### Iniciar sesión con Google
 
 Ya viene en la app. Para activarlo hay que registrar la app en Google Cloud **una vez**: sigue **[GOOGLE_LOGIN.md](GOOGLE_LOGIN.md)**.
 Mientras tanto, el botón avisa que no está configurado y todo funciona con correo y contraseña.
+En celulares **sin servicios de Google** (por ejemplo, Huawei recientes) el botón no aparece y se entra con correo y contraseña.
 
 ## 3. Datos para la demostración
 
@@ -72,7 +140,7 @@ La app arranca sin negocio. En el login toca **Crear mi negocio** y llena los cu
 |---|---|
 | Negocio | `Rim Coffee` · eslogan `Arte y café` |
 | Correo | `cafeteria.rim.coffe@gmail.com` |
-| Contraseña | `rimcoffe_67` |
+| Contraseña | la que tú elijas (mínimo 6 caracteres) |
 | Beneficiario | tu nombre · código `2468` |
 | Mesas / menú | 6 · Menú de ejemplo |
 
@@ -82,39 +150,7 @@ Después, *Panel → Seguridad → Restablecer datos de demostración* carga 30 
 Si en la tablet ya estaba instalada la versión anterior (dos PIN compartidos), la app migra sola:
 el PIN del dueño pasa a ser el código del usuario **Beneficiario** y el PIN del personal el del usuario **Mostrador**.
 
-## 4. Capturas de pantalla
-
-Guardadas en `screenshots/`:
-
-| # | Archivo | Qué muestra |
-|---|---|---|
-| 1 | `01-splash.png` | Splashscreen |
-| 2 | `02-login.png` | Login |
-| 3 | `03-registro.png` | Registro (con validaciones) |
-| 4 | `04-dashboard-admin.png` | Dashboard 1 — Panel del dueño (Admin) |
-| 5 | `05-dashboard-cliente.png` | Dashboard 2 — Modo Cliente (menú) |
-| 6 | `06-dashboard-operador.png` | Dashboard 3 — Modo Personal / Operador (Mesas) |
-| 7 | `07-lista-principal.png` | Lista principal (Pedidos) |
-| 8 | `08-lista-detalle.png` | Detalle de un pedido |
-| 9 | `09-lista-vacia.png` | Estado vacío |
-| 10 | `10-formulario.png` | Formulario (nuevo producto) |
-| 11 | `11-foto-equipo.png` | Foto del equipo |
-| 12 | `12-navegacion.png` | Navegación entre pantallas |
-
-![01](screenshots/01-splash.png)
-![02](screenshots/02-login.png)
-![03](screenshots/03-registro.png)
-![04](screenshots/04-dashboard-admin.png)
-![05](screenshots/05-dashboard-cliente.png)
-![06](screenshots/06-dashboard-operador.png)
-![07](screenshots/07-lista-principal.png)
-![08](screenshots/08-lista-detalle.png)
-![09](screenshots/09-lista-vacia.png)
-![10](screenshots/10-formulario.png)
-![11](screenshots/11-foto-equipo.png)
-![12](screenshots/12-navegacion.png)
-
-## 5. Base de datos
+## 4. Base de datos
 
 **En la nube: Supabase (PostgreSQL)**, proyecto `rim-coffee`. Las mismas tablas de abajo, cada fila con `negocio_id`
 (el usuario de Supabase Auth dueño de la cuenta del negocio). Reglas **RLS**: cada negocio solo puede leer y cambiar sus filas.
@@ -149,7 +185,7 @@ Al arrancar, los datos se cargan a memoria (las pantallas responden al instante)
 *Panel → Seguridad → Base de datos* muestra cuántas filas tiene cada tabla. La primera vez que se abre esta versión, los datos de la versión anterior se copian solos a la base.
 En la versión web (sin SQLite) se usa el almacenamiento local del navegador.
 
-## 6. Estructura
+## 5. Estructura
 
 ```
 lib/
@@ -160,16 +196,24 @@ lib/
     ├── auth/      splash, login (correo o Google), registro en 4 pasos, recuperar contraseña, "¿Quién atiende?"
     ├── personal/  mesas, pedidos, detalle, cuenta de mesa y cobro, mi turno
     ├── dueno/     panel del beneficiario: inicio, reportes, usuarios, negocio, seguridad
-    ├── cliente/   bienvenida, menú, carrito, enviar, devolver la tablet
+    ├── cliente/   bienvenida, menú, carrito, enviar, "en un momento le entregamos su pedido"
     └── shared/    productos, formularios de usuario y código, permisos, logo
 ```
 
 Capas: presentación (`features/`) → lógica (`core/state`, `core/services`) → datos (`core/storage`: esquema SQLite y motores).
 El patrón Observer es `ChangeNotifier` + `ListenableBuilder`. Pruebas en `test/` (`flutter test`).
 
-## 7. Limitaciones
+```
+.github/workflows/   compila, prueba, firma y publica la APK
+docs/                política de privacidad, página de descarga, logo y botón
+screenshots/         capturas desde un dispositivo (general, cliente, administrador, beneficiario)
+test/                pruebas automáticas
+tool/                scripts de compilación, ficha técnica y puente a la nube
+```
+
+## 6. Limitaciones
 
 - Si dos dispositivos cambian el mismo registro al mismo tiempo, gana el último en guardarse.
 - Las fotos elegidas de la galería (productos y logo) se guardan en el dispositivo donde se eligieron; en otros dispositivos se ve la imagen por defecto.
 - El plan gratis de Supabase pausa el proyecto tras una semana sin uso; se reactiva desde supabase.com.
-- La llave de firma `tool/firma/debug.keystore` es para pruebas. Para Play Store hace falta una llave de publicación propia.
+- `tool/firma/debug.keystore` es solo la llave de prueba (se usa si faltan los secretos del keystore de release).
